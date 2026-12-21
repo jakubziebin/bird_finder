@@ -27,8 +27,6 @@ The intended flow is:
   `GPIO_PIN`, and `CAPTURE_DIR` from environment configuration; use `.env.example`
   only for placeholder values. Never commit `.env`, credentials, or real device
   secrets.
-- The current API does not require authentication. Do not invent or send an API
-  token unless the API contract changes.
 - Keep credentials and device configuration out of logs. Report useful errors
   without dumping environment variables or image contents.
 
