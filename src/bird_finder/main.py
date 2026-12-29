@@ -3,7 +3,8 @@ import threading
 
 from dotenv import load_dotenv
 
-from bird_finder.config import ConfigurationError, load_settings
+from bird_finder.config import load_settings
+from bird_finder.errors import ConfigurationError
 from bird_finder.workflow import TriggerCoordinator, process_visit
 
 
@@ -56,6 +57,3 @@ def main() -> None:
             GPIO.remove_event_detect(settings.gpio_pin)
         GPIO.cleanup(settings.gpio_pin)
         coordinator.wait()
-
-if __name__ == "__main__":
-    main()

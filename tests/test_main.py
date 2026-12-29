@@ -53,9 +53,7 @@ class MainTests(unittest.TestCase):
             main()
 
         gpio.setmode.assert_called_once_with(gpio.BCM)
-        gpio.setup.assert_called_once_with(
-            23, gpio.IN, pull_up_down=gpio.PUD_UP
-        )
+        gpio.setup.assert_called_once_with(23, gpio.IN, pull_up_down=gpio.PUD_UP)
         gpio.add_event_detect.assert_called_once()
         self.assertEqual(
             gpio.add_event_detect.call_args.args[:2],
