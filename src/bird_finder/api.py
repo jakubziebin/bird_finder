@@ -8,7 +8,7 @@ MAX_IMAGE_BYTES = 10_000_000
 
 
 class BirdApiError(RuntimeError):
-    pass
+    ...
 
 
 def upload_photo(settings: Settings, image_path: Path) -> dict[str, Any]:

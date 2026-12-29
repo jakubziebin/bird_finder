@@ -6,7 +6,7 @@ from urllib.parse import urlparse
 
 
 class ConfigurationError(ValueError):
-    pass
+    ...
 
 
 @dataclass(frozen=True)

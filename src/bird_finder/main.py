@@ -19,8 +19,8 @@ def main() -> None:
         import RPi.GPIO as GPIO
     except ImportError as exc:
         print(
-            "RPi.GPIO package is not installed. "
-            "Please install the python3-rpi.gpio package.",
+            "The GPIO compatibility package is not installed. "
+            "Please install python3-rpi-lgpio.",
             file=sys.stderr,
         )
         raise SystemExit(2) from exc
@@ -29,22 +29,22 @@ def main() -> None:
     event_registered = False
 
     GPIO.setmode(GPIO.BCM)
-    GPIO.setup(
-        settings.gpio_pin,
-        GPIO.IN,
-        pull_up_down=GPIO.PUD_UP,
-    )
     try:
+        GPIO.setup(
+            settings.gpio_pin,
+            GPIO.IN,
+            pull_up_down=GPIO.PUD_UP,
+        )
+        print(
+            f"Waiting for beam break (LOW) on BCM GPIO"
+            f"{settings.gpio_pin}. Ctrl+C stops the program."
+        )
         GPIO.add_event_detect(
             settings.gpio_pin,
             GPIO.FALLING,
             callback=lambda _channel: coordinator.trigger(),
         )
         event_registered = True
-        print(
-            f"Waiting for beam break (LOW) on BCM GPIO"
-            f"{settings.gpio_pin}. Ctrl+C stops the program."
-        )
         if not GPIO.input(settings.gpio_pin):
             coordinator.trigger()
 
@@ -56,4 +56,6 @@ def main() -> None:
             GPIO.remove_event_detect(settings.gpio_pin)
         GPIO.cleanup(settings.gpio_pin)
         coordinator.wait()
-        
+
+if __name__ == "__main__":
+    main()

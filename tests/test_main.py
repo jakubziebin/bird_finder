@@ -1,11 +1,12 @@
 import sys
+import threading
 import types
 import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-from bird_finder import main
 from bird_finder.config import Settings
+from bird_finder.main import main
 
 
 class MainTests(unittest.TestCase):
@@ -40,10 +41,13 @@ class MainTests(unittest.TestCase):
 
         wait_event.wait.side_effect = fire_gpio_callback
         with (
-            patch("bird_finder.load_dotenv"),
-            patch("bird_finder.load_settings", return_value=settings),
-            patch("bird_finder.TriggerCoordinator", return_value=coordinator),
-            patch("bird_finder.threading.Event", return_value=wait_event),
+            patch("bird_finder.main.load_dotenv"),
+            patch("bird_finder.main.load_settings", return_value=settings),
+            patch(
+                "bird_finder.main.TriggerCoordinator",
+                return_value=coordinator,
+            ),
+            patch("bird_finder.main.threading.Event", return_value=wait_event),
             patch.dict(sys.modules, {"RPi": rpi, "RPi.GPIO": gpio}),
         ):
             main()
@@ -53,7 +57,10 @@ class MainTests(unittest.TestCase):
             23, gpio.IN, pull_up_down=gpio.PUD_UP
         )
         gpio.add_event_detect.assert_called_once()
-        self.assertEqual(gpio.add_event_detect.call_args.args[:2], (23, gpio.FALLING))
+        self.assertEqual(
+            gpio.add_event_detect.call_args.args[:2],
+            (23, gpio.FALLING),
+        )
         self.assertEqual(coordinator.trigger.call_count, 2)
         gpio.remove_event_detect.assert_called_once_with(23)
         gpio.cleanup.assert_called_once_with(23)
