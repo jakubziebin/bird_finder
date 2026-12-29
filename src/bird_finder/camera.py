@@ -1,11 +1,13 @@
 from pathlib import Path
 
+from bird_finder.errors import CameraError
+
 
 def capture_photo(destination: Path) -> None:
     try:
         from picamera2 import Picamera2
     except ImportError as exc:
-        raise RuntimeError(
+        raise CameraError(
             "Picamera2 is not installed. Install the python3-picamera2 package "
             "on Raspberry Pi OS."
         ) from exc

@@ -7,7 +7,7 @@ from typing import Any, Callable, Final
 from bird_finder.api import upload_photo
 from bird_finder.camera import capture_photo
 from bird_finder.config import Settings
-from bird_finder.errors import BirdAPIError
+from bird_finder.errors import BirdAPIError, BirdFinderError
 
 type Capture = Callable[[Path], None]
 type Upload = Callable[[Settings, Path], dict[str, Any]]
@@ -66,7 +66,7 @@ class TriggerCoordinator:
     def _run(self) -> None:
         try:
             self._process()
-        except (OSError, RuntimeError) as exc:
+        except (OSError, RuntimeError, BirdFinderError) as exc:
             print(f"Trigger handling failed: {exc}")
         finally:
             self._lock.release()
