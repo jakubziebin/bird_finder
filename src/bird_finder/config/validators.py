@@ -18,7 +18,7 @@ def validate_if_settings_configured_properly(
 def validate_pin(pin: Any) -> None:
     try:
         pin = int(pin)
-    except ValueError as exc:
+    except (ValueError, TypeError) as exc:
         raise ConfigurationError("GPIO_PIN number must be an integer") from exc
 
     if pin < 0:

@@ -5,7 +5,8 @@ from unittest.mock import patch
 
 import requests
 
-from bird_finder.api import BirdApiError, upload_photo
+from bird_finder.errors import BirdAPIError
+from bird_finder.api import upload_photo
 from bird_finder.config import Settings
 
 
@@ -44,7 +45,7 @@ class UploadPhotoTests(unittest.TestCase):
     def test_reports_http_failure(self, post) -> None:
         post.return_value.status_code = 503
 
-        with self.assertRaisesRegex(BirdApiError, "HTTP 503"):
+        with self.assertRaisesRegex(BirdAPIError, "HTTP 503"):
             upload_photo(self.settings, self.image_path)
 
         self.assertTrue(self.image_path.exists())
@@ -53,7 +54,7 @@ class UploadPhotoTests(unittest.TestCase):
     def test_rejects_images_over_api_size_limit(self, post) -> None:
         self.image_path.write_bytes(b"x" * 10_000_001)
 
-        with self.assertRaisesRegex(BirdApiError, "przekracza limit 10 MB"):
+        with self.assertRaisesRegex(BirdAPIError, "Image exceeds 10 MB"):
             upload_photo(self.settings, self.image_path)
 
         post.assert_not_called()
@@ -61,7 +62,7 @@ class UploadPhotoTests(unittest.TestCase):
 
     @patch("requests.post", side_effect=requests.Timeout)
     def test_reports_network_failure(self, _post) -> None:
-        with self.assertRaisesRegex(BirdApiError, "Nie udalo sie polaczyc"):
+        with self.assertRaisesRegex(BirdAPIError, "Failed to connect to Bird API"):
             upload_photo(self.settings, self.image_path)
 
 

@@ -1,9 +1,8 @@
 from collections.abc import Mapping
 from dataclasses import dataclass
 import os
-from typing import Any, Final
+from typing import Final
 from pathlib import Path
-from urllib.parse import urlparse
 
 from bird_finder.errors.config import ConfigurationError
 from bird_finder.config.validators import (

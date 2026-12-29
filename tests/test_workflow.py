@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from bird_finder.api import BirdApiError
+from bird_finder.errors import BirdAPIError
 from bird_finder.config import Settings
 from bird_finder.workflow import TriggerCoordinator, process_visit
 
@@ -28,7 +28,7 @@ class ProcessVisitTests(unittest.TestCase):
             captured.append(path)
 
         def upload(_settings: Settings, _path: Path):
-            raise BirdApiError("API niedostepne")
+            raise BirdAPIError("API niedostepne")
 
         with patch("builtins.print"):
             process_visit(self.settings, capture, upload)

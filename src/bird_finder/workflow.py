@@ -4,14 +4,16 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable, Final
 
-from bird_finder.api import BirdApiError, upload_photo
+from bird_finder.api import upload_photo
 from bird_finder.camera import capture_photo
 from bird_finder.config import Settings
+from bird_finder.errors import BirdAPIError
 
 type Capture = Callable[[Path], None]
 type Upload = Callable[[Settings, Path], dict[str, Any]]
 
 DT_FORMAT: Final[str] = "%Y%m%d_%H%M%S_%f"
+
 
 def process_visit(
     settings: Settings,
@@ -25,7 +27,7 @@ def process_visit(
     capture(image_path)
     try:
         result = upload(settings, image_path)
-    except BirdApiError as exc:
+    except BirdAPIError as exc:
         print(f"Upload failed: {exc}")
         print(f"Image saved: {image_path}")
         return
